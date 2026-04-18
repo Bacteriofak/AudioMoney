@@ -2,125 +2,500 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Ассистент финансов</title>
-  <meta name="theme-color" content="#2E7D32">
+  <meta name="theme-color" content="#6366F1">
+  <meta name="description" content="Управляйте финансами с помощью голоса — просто диктуйте расходы и доходы">
   <link rel="manifest" href="manifest.json">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-      padding: 20px;
-      background: #f9f9f9;
-      max-width: 500px;
-      margin: 0 auto;
+    :root {
+      --primary: #6366F1;
+      --primary-dark: #4F46E5;
+      --primary-light: #818CF8;
+      --accent-income: #10B981;
+      --accent-expense: #EF4444;
+      --accent-common: #F59E0B;
+      --bg-light: #F8FAFC;
+      --bg-dark: #1E293B;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --border: #E2E8F0;
+      --success: #10B981;
+      --error: #EF4444;
+      --warning: #F59E0B;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
     }
-    h1 {
-      text-align: center;
-      color: #2E7D32;
-      margin-bottom: 20px;
-    }
-    .controls {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-    button {
-      font-size: 1.1em;
-      padding: 10px 16px;
-      margin: 6px;
-      border: none;
-      border-radius: 8px;
-      background: #2E7D32;
-      color: white;
-      cursor: pointer;
-    }
-    button:active { transform: scale(0.98); }
-    .type-buttons {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 15px 0;
-    }
-    .type-btn {
-      background: #4CAF50;
-      font-size: 0.95em;
-      padding: 8px 12px;
-    }
-    .type-btn.income { background: #039BE5; }
-    .type-btn.common { background: #7B1FA2; }
-    textarea {
-      width: 100%;
-      height: 80px;
-      padding: 12px;
-      font-size: 1.1em;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      margin: 15px 0;
+
+    * {
+      margin: 0;
+      padding: 0;
       box-sizing: border-box;
     }
-    #status {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 8px;
-      background: white;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-      min-height: 24px;
+
+    html, body {
+      height: 100%;
+      width: 100%;
     }
-    .guide {
-      margin-top: 30px;
-      padding: 15px;
-      background: #e8f5e9;
-      border-radius: 10px;
-      font-size: 0.95em;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-primary);
       line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
+
+    /* Контейнер приложения */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0;
+      background: var(--bg-light);
+    }
+
+    /* Заголовок с градиентом */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    /* Основной контент */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Карточка действия */
+    .action-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* Главная кнопка */
+    .primary-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .primary-btn:active {
+      transform: translateY(0);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Типы операции */
+    .type-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .type-btn {
+      padding: 10px 12px;
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: white;
+      color: var(--text-primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .type-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    .type-btn:nth-child(1)::before {
+      background: linear-gradient(135deg, var(--accent-expense) 0%, #DC2626 100%);
+    }
+
+    .type-btn:nth-child(1):hover::before {
+      left: 0;
+    }
+
+    .type-btn:nth-child(1):hover {
+      color: white;
+      border-color: var(--accent-expense);
+    }
+
+    .type-btn:nth-child(2)::before {
+      background: linear-gradient(135deg, var(--accent-income) 0%, #059669 100%);
+    }
+
+    .type-btn:nth-child(2):hover::before {
+      left: 0;
+    }
+
+    .type-btn:nth-child(2):hover {
+      color: white;
+      border-color: var(--accent-income);
+    }
+
+    .type-btn:nth-child(3)::before {
+      background: linear-gradient(135deg, var(--accent-common) 0%, #D97706 100%);
+    }
+
+    .type-btn:nth-child(3):hover::before {
+      left: 0;
+    }
+
+    .type-btn:nth-child(3):hover {
+      color: white;
+      border-color: var(--accent-common);
+    }
+
+    .type-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Поле ввода */
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      resize: vertical;
+      min-height: 80px;
+      max-height: 120px;
+      transition: all 0.2s ease;
+      background: white;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    textarea::placeholder {
+      color: var(--text-secondary);
+    }
+
+    /* Статус */
+    .status-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      background: white;
+      border-left: 4px solid var(--primary);
+      box-shadow: var(--shadow-sm);
+      animation: slideIn 0.3s ease;
+    }
+
+    .status-box.success {
+      background: #ECFDF5;
+      border-left-color: var(--success);
+      color: #065F46;
+    }
+
+    .status-box.error {
+      background: #FEF2F2;
+      border-left-color: var(--error);
+      color: #7F1D1D;
+    }
+
+    .status-box.warning {
+      background: #FFFBEB;
+      border-left-color: var(--warning);
+      color: #78350F;
+    }
+
+    .status-box.info {
+      background: #EFF6FF;
+      border-left-color: var(--primary);
+      color: #1E3A8A;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Инструкция (скрыта на мобильных) */
+    .guide {
+      display: none;
+      background: white;
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
     .guide h3 {
-      margin-top: 0;
-      color: #1B5E20;
+      margin-bottom: 10px;
+      color: var(--primary);
+      font-size: 14px;
     }
+
+    .guide ul {
+      margin-left: 16px;
+      margin-bottom: 8px;
+    }
+
+    .guide li {
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
     .example {
-      font-weight: bold;
-      color: #2E7D32;
+      font-weight: 600;
+      color: var(--primary);
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    code {
+      background: var(--bg-light);
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 12px;
+    }
+
+    /* === АДАПТИВНОСТЬ === */
+
+    /* Планшеты (600px+) */
+    @media (min-width: 600px) {
+      .content {
+        padding: 24px;
+        gap: 16px;
+      }
+
+      .action-card {
+        padding: 20px;
+      }
+
+      .guide {
+        display: block;
+      }
+
+      textarea {
+        min-height: 100px;
+      }
+
+      .header h1 {
+        font-size: 32px;
+      }
+    }
+
+    /* Десктоп (900px+) */
+    @media (min-width: 900px) {
+      .app-container {
+        max-width: 600px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
+        margin: 20px auto;
+      }
+
+      .header {
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .content {
+        border-radius: 0 0 var(--radius) var(--radius);
+      }
+
+      .header h1 {
+        font-size: 36px;
+      }
+
+      textarea {
+        min-height: 120px;
+      }
+    }
+
+    /* Темная тема (в будущем) */
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: var(--bg-dark);
+      }
+
+      .app-container {
+        background: var(--bg-dark);
+      }
+
+      .action-card,
+      .status-box,
+      .guide,
+      textarea {
+        background: #334155;
+        color: #F1F5F9;
+        border-color: #475569;
+      }
+
+      textarea::placeholder {
+        color: #94A3B8;
+      }
+
+      .guide {
+        background: #334155;
+      }
+
+      .guide h3 {
+        color: var(--primary-light);
+      }
+
+      code {
+        background: #1E293B;
+      }
+    }
+
+    /* Сохраняю видимость при скроллинге для мобильных */
+    @supports (padding: max(0px)) {
+      .content {
+        padding: 16px max(16px, env(safe-area-inset-bottom));
+      }
+
+      @media (min-width: 600px) {
+        .content {
+          padding: 24px max(24px, env(safe-area-inset-bottom));
+        }
+      }
     }
   </style>
 </head>
 <body>
-  <h1>🎙️ Ассистент финансов</h1>
+  <div class="app-container">
+    <div class="header">
+      <h1>🎙️ Финансы</h1>
+      <p>Управляйте доходами и расходами</p>
+    </div>
 
-  <div class="controls">
-    <button id="start">🎙️ Диктовать</button>
-  </div>
+    <div class="content">
+      <!-- Голосовой ввод -->
+      <div class="action-card">
+        <button class="primary-btn" id="start">
+          <span>🎙️</span>
+          <span>Диктовать</span>
+        </button>
+      </div>
 
-  <textarea id="transcriptInput" placeholder="Нажмите кнопку ниже или начните с 'расход', 'доход', 'общие'"></textarea>
+      <!-- Поле ввода -->
+      <textarea id="transcriptInput" placeholder="Или введите: расход 500 кофе"></textarea>
 
-  <!-- Кнопки типа операции -->
-  <div class="type-buttons">
-    <button class="type-btn" data-text="расход ">Расход</button>
-    <button class="type-btn income" data-text="доход ">Доход</button>
-    <button class="type-btn common" data-text="общие ">Общие</button>
-  </div>
+      <!-- Выбор типа -->
+      <div class="type-buttons">
+        <button class="type-btn" data-text="расход ">💳 Расход</button>
+        <button class="type-btn" data-text="доход ">💰 Доход</button>
+        <button class="type-btn" data-text="общие ">🏠 Общие</button>
+      </div>
 
-  <div class="controls">
-    <button id="sendBtn">📤 Отправить в таблицу</button>
-  </div>
+      <!-- Отправка -->
+      <div class="action-card">
+        <button class="primary-btn" id="sendBtn">
+          <span>📤</span>
+          <span>Отправить</span>
+        </button>
+      </div>
 
-  <div id="status">Готов к работе</div>
+      <!-- Статус -->
+      <div class="status-box info" id="status">
+        <span>✨ Готов к работе</span>
+      </div>
 
-  <!-- Памятка -->
-  <div class="guide">
-    <h3>📝 Как использовать</h3>
-    <p><b>Варианты ввода:</b></p>
-    <ul>
-      <li>Нажмите кнопку → введите сумму и категорию</li>
-      <li>Или диктуйте: «расход 500 кофе»</li>
-    </ul>
-    <p><b>Формат:</b> <code>[тип] [сумма] [категория]</code></p>
-    <p><b>Примеры:</b></p>
-    <ul>
-      <li><span class="example">расход 450 обед</span></li>
-      <li><span class="example">доход 85000 зарплата</span></li>
-      <li><span class="example">общие 3000 бензин</span></li>
-    </ul>
+      <!-- Инструкция -->
+      <div class="guide">
+        <h3>📝 Как использовать</h3>
+        <p><strong>Варианты:</strong></p>
+        <ul>
+          <li>Нажмите кнопку → диктуйте или пишите</li>
+          <li>Выберите тип, затем опишите транзакцию</li>
+        </ul>
+        <p><strong>Формат:</strong> <code>[тип] [сумма] [категория]</code></p>
+        <p><strong>Примеры:</strong></p>
+        <ul>
+          <li><span class="example">расход 450 обед</span></li>
+          <li><span class="example">доход 85000 зарплата</span></li>
+          <li><span class="example">общие 3000 бензин</span></li>
+        </ul>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -131,13 +506,24 @@
     const inputEl = document.getElementById('transcriptInput');
     const statusEl = document.getElementById('status');
 
+    // Вспомогательная функция для обновления статуса
+    function updateStatus(message, type = 'info') {
+      statusEl.className = `status-box ${type}`;
+      statusEl.innerHTML = message;
+    }
+
     // === Кнопки типа операции ===
     document.querySelectorAll('.type-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const prefix = btn.getAttribute('data-text');
         inputEl.value = prefix;
-        inputEl.focus(); // курсор в поле
-        statusEl.textContent = `Выбран тип: "${prefix.trim()}". Допишите сумму и категорию.`;
+        inputEl.focus();
+        const typeNames = {
+          'расход ': 'Расход',
+          'доход ': 'Доход',
+          'общие ': 'Общие'
+        };
+        updateStatus(`✨ ${typeNames[prefix]} выбран. Допишите сумму и категорию.`, 'info');
       });
     });
 
@@ -147,31 +533,68 @@
       const recognition = new SpeechRecognition();
       recognition.lang = 'ru-RU';
       recognition.interimResults = false;
+      let isListening = false;
 
       startBtn.addEventListener('click', () => {
-        statusEl.textContent = '🎙️ Слушаю...';
-        recognition.start();
+        if (isListening) {
+          recognition.abort();
+          isListening = false;
+          updateStatus('✨ Готов к работе', 'info');
+        } else {
+          isListening = true;
+          updateStatus('🎙️ Слушаю...', 'info');
+          startBtn.querySelector('span:last-child').textContent = 'Стоп';
+          try {
+            recognition.start();
+          } catch (e) {
+            // Может быть ошибка если уже запущено
+          }
+        }
       });
 
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript.trim();
         inputEl.value = transcript;
-        statusEl.innerHTML = `Распознано: <b>"${transcript}"</b>. Проверьте и отправьте.`;
+        updateStatus(`✅ Распознано: <strong>"${transcript}"</strong>. Проверьте и отправьте.`, 'success');
+        isListening = false;
+        startBtn.querySelector('span:last-child').textContent = 'Диктовать';
       };
 
       recognition.onerror = (event) => {
-        statusEl.textContent = `❌ Ошибка микрофона: ${event.error}`;
+        const errorMessages = {
+          'no-speech': 'Речь не распознана. Попробуйте еще раз.',
+          'audio-capture': 'Микрофон недоступен. Проверьте разрешения.',
+          'network': 'Сетевая ошибка. Проверьте интернет.',
+          'aborted': 'Отменено'
+        };
+        const msg = errorMessages[event.error] || event.error;
+        updateStatus(`❌ ${msg}`, 'error');
+        isListening = false;
+        startBtn.querySelector('span:last-child').textContent = 'Диктовать';
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        startBtn.querySelector('span:last-child').textContent = 'Диктовать';
       };
     } else {
       startBtn.disabled = true;
-      startBtn.title = "Работает только в Chrome";
+      startBtn.title = "Работает только в Chrome/Edge/Opera";
+      updateStatus('⚠️ Голосовой ввод поддерживается только в Chromium браузерах', 'warning');
     }
 
-    // === Отправка ===
-    sendBtn.addEventListener('click', () => {
+    // === Валидация и отправка ===
+    sendBtn.addEventListener('click', validateAndSend);
+    inputEl.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        validateAndSend();
+      }
+    });
+
+    function validateAndSend() {
       const text = inputEl.value.trim();
       if (!text) {
-        statusEl.textContent = '⚠️ Поле пустое.';
+        updateStatus('⚠️ Поле пустое. Введите транзакцию.', 'warning');
         return;
       }
 
@@ -185,17 +608,22 @@
       } else if (lower.startsWith('общие')) {
         type = 'common';
       } else {
-        statusEl.textContent = '⚠️ Начните с: расход / доход / общие';
+        updateStatus('⚠️ Начните с: <strong>расход</strong>, <strong>доход</strong> или <strong>общие</strong>', 'warning');
         return;
       }
 
       // Сумма
       const digitMatch = text.match(/(\d+(?:\.\d+)?)/);
       if (!digitMatch) {
-        statusEl.textContent = '❌ Укажите сумму цифрами (например, 3000).';
+        updateStatus('❌ Укажите сумму цифрами (например, 3000).', 'error');
         return;
       }
       const amount = parseFloat(digitMatch[0]);
+
+      if (amount <= 0) {
+        updateStatus('❌ Сумма должна быть больше нуля.', 'error');
+        return;
+      }
 
       // Категория
       let category = text
@@ -205,14 +633,20 @@
         .trim() || 'прочее';
 
       sendToSheet(type, amount, category);
-    });
+    }
 
     async function sendToSheet(type, amount, category) {
       try {
         const url = `${WEB_APP_URL}?type=${encodeURIComponent(type)}&amount=${encodeURIComponent(amount)}&category=${encodeURIComponent(category)}`;
-        statusEl.textContent = '📤 Отправляю...';
+        updateStatus('📤 Отправляю...', 'info');
+        sendBtn.disabled = true;
 
-        const response = await fetch(url);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
         const result = await response.json();
 
         if (result.status === 'ok') {
@@ -221,14 +655,40 @@
             expense: '✅ 💳 Расход',
             common: '✅ 🏠 Общие'
           };
-          statusEl.innerHTML = `${labels[result.type]} записан!<br><b>${amount} ₽</b> — ${result.category}`;
+          updateStatus(
+            `${labels[result.type]} записан!<br><strong>${amount.toLocaleString('ru-RU')} ₽</strong> — ${result.category}`,
+            'success'
+          );
           inputEl.value = '';
+          
+          // Автоматический скролл к статусу
+          statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
-          statusEl.innerHTML = `❌ Ошибка: ${result.error || 'сервер не ответил'}`;
+          updateStatus(`❌ Ошибка: ${result.error || 'сервер не ответил'}`, 'error');
         }
       } catch (err) {
-        statusEl.innerHTML = `❌ Ошибка сети: ${err.message}`;
+        if (err.name === 'AbortError') {
+          updateStatus('❌ Превышено время ответа сервера. Проверьте интернет.', 'error');
+        } else {
+          updateStatus(`❌ Ошибка: ${err.message}`, 'error');
+        }
+      } finally {
+        sendBtn.disabled = false;
       }
+    }
+
+    // === Оптимизация для мобильных ===
+    // Избегаем дергания при фокусе на мобильных
+    document.addEventListener('touchstart', () => {
+      // Улучшает производительность
+    }, { passive: true });
+
+    // Попытка запустить примеры если разработчик хочет
+    if (typeof window !== 'undefined' && !window.production) {
+      window.fillExample = (example) => {
+        inputEl.value = example;
+        inputEl.focus();
+      };
     }
   </script>
 </body>
